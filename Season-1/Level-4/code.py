@@ -74,6 +74,19 @@ class Create(object):
             db_con.close()
 
 class DB_CRUD_ops(object):
+    
+    def sanitize_sql_string(self, string):
+        restricted_chars = "';%&^!#-"
+
+        clean = ''
+        for char in string:
+            if char in restricted_chars:
+                break
+            
+            clean += char
+        
+        return clean
+
 
     # retrieves all info about a stock symbol from the stocks table
     # Example: get_stock_info('MSFT') will result into executing
@@ -133,7 +146,7 @@ class DB_CRUD_ops(object):
             cur = db_con.cursor()
 
             res = "[METHOD EXECUTED] get_stock_price\n"
-            query = "SELECT price FROM stocks WHERE symbol = '" + stock_symbol + "'"
+            query = "SELECT price FROM stocks WHERE symbol = '" + self.sanitize_sql_string(stock_symbol) + "'"
             res += "[QUERY] " + query + "\n"
             if ';' in query:
                 res += "[SCRIPT EXECUTION]\n"
